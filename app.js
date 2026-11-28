@@ -496,6 +496,7 @@ function resetPeer() {
   showTyping(false);
   clearTimeout(S.typingSendTimer);
   clearTimeout(S.typingClearTimer);
+  clearTimeout(S.iceTimer);
   renderUI();
 }
 
@@ -523,6 +524,17 @@ function onMatched(msg) {
 
   setPhase('connecting', 'Connecting…');
   createPeer(!!msg.initiator);
+
+  // If the media path (video/audio) never comes up within 25s — the usual
+  // symptom of two peers behind NATs that STUN can't bridge — skip rather
+  // than sit on "Connecting…" forever.
+  clearTimeout(S.iceTimer);
+  S.iceTimer = setTimeout(() => {
+    if (S.phase === 'connecting') {
+      toast('Video won’t connect to this person — moving on.');
+      requestNext();
+    }
+  }, 25000);
 }
 
 function createPeer(isInitiator) {
@@ -699,6 +711,7 @@ async function flushIce() {
 function onCallReady() {
   if (S.connected) return;
   S.connected = true;
+  clearTimeout(S.iceTimer);
   setPhase('chatting');
   ui.remoteBadge.hidden = !S.themCamOff;
   sendState();
