@@ -1,0 +1,19 @@
+# Render blueprint — one-click deploy from this repo.
+# Render's free "Web Service" tier auto-runs `node server.js` (from
+# package.json) and sets PORT, which the server already reads.
+#
+# Free tier note: the instance sleeps after ~15 idle minutes, so the first
+# visitor after a pause eats a short cold start. Fine for casual use.
+
+services:
+  - type: web
+    name: oimingle
+    runtime: node
+    plan: free
+    buildCommand: ""
+    startCommand: node server.js
+    healthCheckPath: /
+    # Keep the WebSocket signalling alive (Render proxies WS by default).
+    envVars:
+      - key: NODE_VERSION
+        value: "20"

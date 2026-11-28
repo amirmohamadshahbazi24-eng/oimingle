@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#070a0f" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="description" content="oimingle — instant video chat with a random stranger. Skip anytime." />
+  <title>oimingle — talk to a stranger</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%234f8cff'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%230b0f14'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body data-phase="idle">
+
+  <svg class="sprite" aria-hidden="true" focusable="false">
+    <symbol id="i-video" viewBox="0 0 24 24">
+      <rect x="3" y="6.5" width="12.5" height="11" rx="2.5" />
+      <path d="M15.5 10.6 20.5 7.8v8.4l-5-2.8z" />
+    </symbol>
+    <symbol id="i-video-off" viewBox="0 0 24 24">
+      <path d="M4 4l16 16" />
+      <path d="M20.5 7.8v8.4l-3.5-2" />
+      <path d="M15.5 11.4v3.6a2.5 2.5 0 0 1-2.5 2.5H5.5A2.5 2.5 0 0 1 3 15V9a2.5 2.5 0 0 1 2.5-2.5h3.6" />
+    </symbol>
+    <symbol id="i-mic" viewBox="0 0 24 24">
+      <rect x="9" y="3" width="6" height="11" rx="3" />
+      <path d="M5.5 11.5a6.5 6.5 0 0 0 13 0" />
+      <path d="M12 18v3" />
+    </symbol>
+    <symbol id="i-mic-off" viewBox="0 0 24 24">
+      <path d="M4 4l16 16" />
+      <path d="M9 9.2V6a3 3 0 0 1 5.5-1.6" />
+      <path d="M15 10.8V14a3 3 0 0 1-4.4 2.6" />
+      <path d="M5.5 11.5a6.5 6.5 0 0 0 9.8 5.6" />
+      <path d="M18.5 11.5v.3" />
+      <path d="M12 18v3" />
+    </symbol>
+    <symbol id="i-skip" viewBox="0 0 24 24">
+      <path d="M6 5.5 13 12l-7 6.5z" />
+      <path d="M18 5.5v13" />
+    </symbol>
+    <symbol id="i-x" viewBox="0 0 24 24">
+      <path d="M6 6l12 12M18 6 6 18" />
+    </symbol>
+    <symbol id="i-flag" viewBox="0 0 24 24">
+      <path d="M6 21V4" />
+      <path d="M6 4.5h10.6L14.8 9l1.8 4.5H6" />
+    </symbol>
+    <symbol id="i-send" viewBox="0 0 24 24">
+      <path d="M4.5 12 20 4.5l-6.8 15.5-2.6-6.2z" />
+    </symbol>
+  </svg>
+
+  <div class="app">
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="oimingle home">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span class="brand-name">oimingle</span>
+      </a>
+
+      <div class="status" id="status" data-phase="idle" role="status" aria-live="polite">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span class="status-text" id="statusText">Ready when you are</span>
+      </div>
+
+      <div class="topbar-actions">
+        <button class="icon-btn" id="reportBtn" type="button" title="Report this stranger" aria-label="Report this stranger" hidden>
+          <svg class="i" aria-hidden="true"><use href="#i-flag" /></svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="stage" id="stage" aria-label="Video chat">
+        <div class="remote">
+          <video id="remoteVideo" autoplay playsinline></video>
+          <div class="remote-empty" id="remoteEmpty">
+            <span class="scan" aria-hidden="true"></span>
+            <p class="remote-empty-title" id="remoteEmptyTitle">No one here yet</p>
+            <p class="remote-empty-hint" id="remoteEmptyHint">Hit start to meet a stranger.</p>
+          </div>
+          <div class="remote-badge" id="remoteBadge" hidden>Camera off</div>
+          <div class="tile-label">Stranger</div>
+        </div>
+
+        <div class="pip" id="localTile" hidden>
+          <video id="localVideo" autoplay playsinline muted></video>
+          <div class="pip-empty" id="localEmpty">Camera off</div>
+          <div class="tile-label">You</div>
+        </div>
+
+        <div class="controls">
+          <button class="ctl" id="micBtn" type="button" aria-pressed="true" aria-label="Mute microphone" title="Mute microphone">
+            <svg class="i" aria-hidden="true"><use href="#i-mic" /></svg>
+          </button>
+          <button class="ctl" id="camBtn" type="button" aria-pressed="true" aria-label="Turn camera off" title="Turn camera off">
+            <svg class="i" aria-hidden="true"><use href="#i-video" /></svg>
+          </button>
+          <button class="ctl ctl-primary" id="nextBtn" type="button" title="Next stranger (Esc)" disabled>
+            <svg class="i" aria-hidden="true"><use href="#i-skip" /></svg>
+            <span>Next</span>
+          </button>
+          <button class="ctl ctl-danger" id="stopBtn" type="button" aria-label="Stop" title="Stop" disabled>
+            <svg class="i" aria-hidden="true"><use href="#i-x" /></svg>
+          </button>
+        </div>
+
+        <div class="welcome" id="welcome">
+          <form class="welcome-card" id="welcomeForm" novalidate>
+            <h1>Talk to a stranger.</h1>
+            <p class="lede">Instant video with someone random from anywhere. Skip to the next person whenever you like.</p>
+
+            <label class="field">
+              <span class="field-label">Interests <em>— optional</em></span>
+              <input id="interests" type="text" maxlength="120" placeholder="music, gaming, late-night talks" autocomplete="off" spellcheck="false" />
+              <span class="field-hint">You'll be paired with people who share one, whenever possible.</span>
+            </label>
+
+            <button class="big-btn" id="start" type="submit">
+              <svg class="i" aria-hidden="true"><use href="#i-video" /></svg>
+              <span>Start</span>
+            </button>
+
+            <button class="link-btn" id="noCam" type="button" hidden>Continue without a camera</button>
+
+            <p class="error" id="welcomeError" role="alert" hidden></p>
+
+            <p class="fine">Be kind. Video and audio travel directly between peers — the server only introduces you.</p>
+            <p class="fine fine-dim">18+ only. Nothing is recorded by oimingle.</p>
+          </form>
+        </div>
+      </section>
+
+      <aside class="panel chat" aria-label="Chat">
+        <div class="chat-head">
+          <div>
+            <h2>Chat</h2>
+            <p class="chat-sub" id="partnerInterests" data-match="false">No stranger yet</p>
+          </div>
+        </div>
+
+        <div class="chat-log" id="chatLog" aria-live="polite"></div>
+
+        <div class="typing" id="typing" hidden>
+          <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+          Stranger is typing
+        </div>
+
+        <form class="chat-form" id="chatForm">
+          <input id="chatInput" type="text" maxlength="1000" placeholder="Chat opens when you’re connected" autocomplete="off" disabled />
+          <button class="send" id="sendBtn" type="submit" aria-label="Send message" disabled>
+            <svg class="i" aria-hidden="true"><use href="#i-send" /></svg>
+          </button>
+        </form>
+      </aside>
+    </main>
+  </div>
+
+  <dialog class="dialog" id="reportDialog">
+    <h2>Report this stranger?</h2>
+    <p>Reports are written to the server log with the connection id and time. You'll be moved to a new stranger right away.</p>
+    <div class="dialog-actions">
+      <button class="btn-ghost" id="reportCancel" type="button">Cancel</button>
+      <button class="btn-primary" id="reportConfirm" type="button">Report &amp; next</button>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" hidden></div>
+
+  <noscript><p class="noscript">oimingle needs JavaScript to connect your camera and voice.</p></noscript>
+
+  <script src="app.js"></script>
+</body>
+</html>

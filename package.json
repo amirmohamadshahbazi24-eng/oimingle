@@ -1,0 +1,13 @@
+{
+  "name": "oimingle",
+  "version": "1.0.0",
+  "private": true,
+  "main": "server.js",
+  "description": "Omegle-style random video chat. Signalling server + static app, zero dependencies.",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "node server.js"
+  }
+}
