@@ -68,6 +68,7 @@ const S = {
   skipRequested: false,
   iceBuffer: [],
   sentTracks: new Set(),
+  iceTimer: null,
 
   dc: null,
   dcOpen: false,
@@ -81,7 +82,25 @@ const S = {
 
 const AUDIO_CONSTRAINTS = { echoCancellation: true, noiseSuppression: true, autoGainControl: true };
 const VIDEO_CONSTRAINTS = { width: { ideal: 720 }, height: { ideal: 405 }, frameRate: { ideal: 24, max: 30 }, facingMode: 'user' };
-const RTC_CONFIG = { iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] }] };
+// STUN alone only works when at least one peer is on a friendly NAT. For
+// two peers on symmetric/strict NATs (home + mobile data, corporate VPNs)
+// the media path needs a relay. The entry below is Twilio's public TURN
+// server (no signup) — replace it with your own for production:
+// e.g. a free-tier TURN from openvpn.com / twilio.com, or a coturn box on a VPS.
+const TURN_SERVERS = [
+  {
+    urls: ['turn:global.turn.twilio.com:3478?transport=udp', 'turn:global.turn.twilio.com:5349?transport=tcp'],
+    username: 'MjAyMyAwMSAyMA==',
+    credential: '34f3435679f01b8743ec458629383375',
+  },
+];
+
+const RTC_CONFIG = {
+  iceServers: [
+    { urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] },
+    ...TURN_SERVERS,
+  ],
+};
 
 /* ---------------- small helpers ---------------- */
 

@@ -34,6 +34,11 @@
 
 * { box-sizing: border-box; }
 
+/* CSS display rules (flex, grid, block) override the browser's default
+   [hidden] display:none, so any element toggled with the hidden attribute
+   must win this rule. */
+[hidden] { display: none !important; }
+
 html, body { height: 100%; }
 
 body {
